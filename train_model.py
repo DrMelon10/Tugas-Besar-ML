@@ -1,10 +1,3 @@
-"""Melatih model churn dari dataset Telco (pipeline sama dengan notebook Part 2).
-
-Pemakaian:
-    python train_model.py          # latih Random Forest dengan parameter hasil tuning di Colab
-    python train_model.py --tune   # ulangi RandomizedSearchCV (lebih lama, ~1-2 menit)
-Keluaran: model/churn_model.pkl dan model/metrics.json
-"""
 import json
 import sys
 from pathlib import Path
@@ -29,7 +22,6 @@ RANDOM_STATE = 42
 NUM_COLS = ["tenure", "MonthlyCharges", "TotalCharges"]
 SERVICE_COLS = ["MultipleLines", "OnlineSecurity", "OnlineBackup", "DeviceProtection",
                 "TechSupport", "StreamingTV", "StreamingMovies"]
-# Parameter terbaik hasil RandomizedSearchCV di notebook Part 2 (Random Forest, scoring F1)
 BEST_PARAMS = dict(n_estimators=200, min_samples_leaf=20, max_depth=None, class_weight="balanced")
 
 
