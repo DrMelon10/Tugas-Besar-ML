@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prediksi Customer Churn</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div id="app" v-cloak>
+        <header class="top">
+            <div class="wrap">
+                <h1>Prediksi Customer Churn</h1>
+                <p>Memprediksi Apakah Pelanggan Telekomunikasi Berisiko Berhenti Berlangganan</p>
+            </div>
+        </header>
+
+        <main class="wrap layout">
+            <section class="col-form">
+                <div class="toolbar">
+                    <button type="button" class="btn ghost" @click="fillExample('high')">Contoh: berisiko tinggi</button>
+                    <button type="button" class="btn ghost" @click="fillExample('low')">Contoh: berisiko rendah</button>
+                    <button type="button" class="btn ghost" @click="reset">Reset</button>
+                </div>
+
+                <div v-if="loadError" class="alert">{{ loadError }}</div>
+
+                <div class="card" v-for="g in groups" :key="g.name">
+                    <h2>{{ g.name }}</h2>
+                    <div class="grid">
+                        <label class="field" v-for="f in g.items" :key="f.name">
+            <span class="lbl">{{ f.label }}</span>
+            <select v-if="f.type === 'select'" v-model="form[f.name]" :disabled="isDisabled(f)">
+              <option v-for="o in f.options" :key="o.value" :value="o.value">{{ o.label }}</option>
+            </select>
+            <input v-else type="number" v-model.number="form[f.name]"
+                   :min="f.min" :max="f.max" :step="f.step"
+                   @input="f.name === 'TotalCharges' && (totalTouched = true)">
+            <small v-if="isDisabled(f)" class="hint">Otomatis "Tidak" karena layanan dasarnya tidak ada.</small>
+            <small v-if="f.name === 'TotalCharges' && !totalTouched" class="hint">Dihitung otomatis: lama berlangganan x tagihan bulanan.</small>
+          </label>
+                    </div>
+                </div>
+
+                <button type="button" class="btn primary big" :disabled="loading || !ready" @click="predict">
+        {{ loading ? 'Memproses...' : 'Prediksi' }}
+      </button>
+            </section>
+
+            <aside class="col-result">
+                <div class="card result" :class="result ? (result.prediction ? 'is-risk' : 'is-safe') : ''">
+                    <h2>Hasil prediksi</h2>
+
+                    <div v-if="errors.length" class="alert">
+                        <strong>Input belum valid:</strong>
+                        <ul>
+                            <li v-for="e in errors" :key="e">{{ e }}</li>
+                        </ul>
+                    </div>
+
+                    <p v-if="!result && !errors.length" class="muted">Isi data pelanggan, lalu klik <strong>Prediksi</strong>.</p>
+
+                    <div v-if="result">
+                        <div class="verdict">{{ result.label }}</div>
+                        <div class="prob">{{ pct(result.probability) }}<span>probabilitas churn</span></div>
+                        <div class="bar">
+                            <div class="fill" :style="{ width: pct(result.probability) }"></div>
+                            <div class="mark" title="Ambang keputusan 50%"></div>
+                        </div>
+                        <div class="chips"><span class="chip">Tingkat risiko: {{ result.risk_level }}</span></div>
+
+                        <div v-if="result.notes.length" class="notes">
+                            <h3>Catatan untuk tim retensi</h3>
+                            <ul>
+                                <li v-for="n in result.notes" :key="n">{{ n }}</li>
+                            </ul>
+                        </div>
+                        <p class="tiny">Prediksi bersifat alat bantu keputusan. Catatan di atas berupa aturan sederhana, bukan penjelasan internal model.</p>
+                    </div>
+                </div>
+
+                <div class="card" v-if="info">
+                    <h2>Tentang model</h2>
+                    <p class="model-name">{{ info.model_name }}</p>
+                    <table class="metrics" v-if="info.test && info.test.f1 !== undefined">
+                        <tr>
+                            <td>Accuracy</td>
+                            <td>{{ pct(info.test.accuracy) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Precision</td>
+                            <td>{{ pct(info.test.precision) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Recall</td>
+                            <td>{{ pct(info.test.recall) }}</td>
+                        </tr>
+                        <tr>
+                            <td>F1-score</td>
+                            <td>{{ pct(info.test.f1) }}</td>
+                        </tr>
+                        <tr>
+                            <td>ROC-AUC</td>
+                            <td>{{ info.test.roc_auc.toFixed(3) }}</td>
+                        </tr>
+                    </table>
+                    <p class="tiny" v-if="info.n_test">Metrik dihitung pada {{ info.n_test }} data uji. Dataset: Telco Customer Churn (Kaggle).</p>
+                    <div v-if="info.top_features && info.top_features.length">
+                        <h3>Fitur paling berpengaruh</h3>
+                        <div class="feat" v-for="t in info.top_features.slice(0, 5)" :key="t.name">
+                            <span>{{ t.name }}</span>
+                            <div class="fbar">
+                                <div :style="{ width: (t.importance / info.top_features[0].importance * 100) + '%' }"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="/static/vendor/vue.global.prod.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
+<td>{{ pct(info.test.f1) }}</td>
+</tr>
+<tr>
+    <td>ROC-AUC</td>
+    <td>{{ info.test.roc_auc.toFixed(3) }}</td>
+</tr>
+</table>
+<p class="tiny" v-if="info.n_test">Metrik dihitung pada {{ info.n_test }} data uji. Dataset: Telco Customer Churn (Kaggle).</p>
+<div v-if="info.top_features && info.top_features.length">
+    <h3>Fitur paling berpengaruh</h3>
+    <div class="feat" v-for="t in info.top_features.slice(0, 5)" :key="t.name">
+        <span>{{ t.name }}</span>
+        <div class="fbar">
+            <div :style="{ width: (t.importance / info.top_features[0].importance * 100) + '%' }"></div>
+        </div>
+    </div>
+</div>
+</div>
+</aside>
+</main>
+</div>
+<footer class="bottom">
+    <div class="wrap">
+        <p>© 2024 <a href="https://www.kaggle.com/datasets/blastchar/telco-customer-churn">Kaggle</a>. All rights reserved.</p>
+    </div>
+</footer>
+<script src="/static/vendor/vue.global.prod.js"></script>
+<script src="/static/app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,59 @@
+{
+  "model_name": "Random Forest (tuned)",
+  "params": {
+    "n_estimators": 200,
+    "min_samples_leaf": 20,
+    "max_depth": null,
+    "class_weight": "balanced"
+  },
+  "n_train": 5634,
+  "n_test": 1409,
+  "test": {
+    "accuracy": 0.7587,
+    "precision": 0.5301,
+    "recall": 0.7995,
+    "f1": 0.6375,
+    "roc_auc": 0.8461
+  },
+  "train": {
+    "accuracy": 0.7725,
+    "precision": 0.5471,
+    "recall": 0.8281,
+    "f1": 0.6589,
+    "roc_auc": 0.8809
+  },
+  "top_features": [
+    {
+      "name": "Contract_Month-to-month",
+      "importance": 0.209
+    },
+    {
+      "name": "tenure",
+      "importance": 0.1324
+    },
+    {
+      "name": "Contract_Two year",
+      "importance": 0.1036
+    },
+    {
+      "name": "TotalCharges",
+      "importance": 0.0949
+    },
+    {
+      "name": "InternetService_Fiber optic",
+      "importance": 0.0867
+    },
+    {
+      "name": "MonthlyCharges",
+      "importance": 0.085
+    },
+    {
+      "name": "PaymentMethod_Electronic check",
+      "importance": 0.0586
+    },
+    {
+      "name": "InternetService_No",
+      "importance": 0.0525
+    }
+  ]
+}
