@@ -1,7 +1,3 @@
-"""Aplikasi web prediksi customer churn (Flask + Vue).
-
-Menjalankan:  python app.py   ->  http://127.0.0.1:5000
-"""
 import json
 from pathlib import Path
 
